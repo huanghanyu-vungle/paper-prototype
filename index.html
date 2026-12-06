@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究缺口与选题助手 · 交互原型 v0.1</title>
+<!-- 05-prototype.html v0.1 · 依据 04-PRD.md v0.2 · 数据均为模拟，不解析文件正文 -->
+<style>
+:root{
+  --ink:#1D2724; --ink-2:#4A5753; --ink-3:#7C8884;
+  --paper:#F6F7F5; --card:#FFFFFF; --line:#DCE1DE;
+  --green:#1F5C4D; --green-2:#2E7A67; --green-bg:#E6F0EC;
+  --mark:#F3E38A; --mark-2:#FBF4C9;
+  --red:#A33B2E; --red-bg:#F8E7E4; --amber:#8A5A00; --amber-bg:#FBF0D9;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);font-size:15px;line-height:1.6;color:var(--ink);background:var(--paper)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green-2);outline-offset:2px}
+a{color:var(--green)}
+.proto-bar{background:var(--ink);color:#E9EEEC;font-size:13px;padding:6px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.proto-bar b{color:var(--mark)}
+.proto-bar button{margin-left:auto;background:transparent;border:1px solid #6B7773;color:#E9EEEC;border-radius:4px;padding:2px 10px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 14px;line-height:1.3;white-space:nowrap}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-2)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--green);padding:4px 8px}
+.btn.danger{color:var(--red)}
+.btn.small{padding:3px 10px;font-size:13px}
+.btn[aria-disabled="true"]{opacity:.5}
+.muted{color:var(--ink-3)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px}
+h1,h2,h3{line-height:1.3;margin:0}
+h1{font-size:26px;font-weight:600}
+h2{font-size:20px;font-weight:600}
+h3{font-size:16px;font-weight:600}
+input[type=text],input[type=email],input[type=password],textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;color:var(--ink-2);margin:12px 0 4px}
+/* login */
+.login{max-width:400px;margin:8vh auto;padding:32px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.login h1{font-family:var(--serif);font-size:28px;margin-bottom:6px}
+.tabs{display:flex;gap:4px;margin:20px 0 4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 12px;border-bottom:2px solid transparent;color:var(--ink-2)}
+.tabs button.on{border-color:var(--green);color:var(--ink);font-weight:600}
+.err{color:var(--red);font-size:13px;min-height:20px;margin-top:6px}
+/* projects */
+.topline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.topline .sp{flex:1}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.pcard h3{font-family:var(--serif);font-size:18px}
+.pcard .acts{display:flex;gap:6px;margin-top:auto;padding-top:8px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--green-bg);color:var(--green);white-space:nowrap}
+.tag.gray{background:#ECEFED;color:var(--ink-2)}
+.tag.red{background:var(--red-bg);color:var(--red)}
+.tag.amber{background:var(--amber-bg);color:var(--amber)}
+.tag.mark{background:var(--mark);color:var(--ink)}
+/* workspace */
+.wshead{background:var(--card);border-bottom:1px solid var(--line)}
+.wshead .wrap{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wshead h1{font-family:var(--serif);font-size:21px}
+.wshead .sp{flex:1}
+.steps{display:flex;gap:0;margin-top:2px;overflow-x:auto}
+.step{display:flex;align-items:center;gap:8px;border:0;background:none;padding:10px 14px 10px 0;color:var(--ink-3);white-space:nowrap}
+.step .n{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px}
+.step.done{color:var(--green)} .step.done .n{background:var(--green);color:#fff;border-color:var(--green)}
+.step.on{color:var(--ink);font-weight:600} .step.on .n{border-color:var(--ink)}
+.step.run .n{border-style:dashed;animation:spin 1.6s linear infinite}
+.step.fail{color:var(--red)}
+.step .arrow{color:var(--line);padding-left:14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.step.run .n{animation:none}.bar i{transition:none}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:0}
+.side .tabs{margin:0;padding:0 12px}
+.side .body{padding:16px}
+.banner{border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.info{background:var(--green-bg)}
+.banner.warn{background:var(--amber-bg);color:#5C3E00}
+.banner.err{background:var(--red-bg);color:var(--red)}
+.banner .sp{flex:1}
+.sechead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sechead .sp{flex:1}
+/* upload */
+.drop{border:1.5px dashed var(--ink-3);border-radius:8px;padding:22px;text-align:center;background:#FAFBFA}
+.drop p{margin:6px 0}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;font-size:14px}
+th{font-weight:600;color:var(--ink-2);background:#FAFBFA;white-space:nowrap}
+.tbl-wrap{overflow-x:auto}
+.cell{cursor:pointer;border-radius:4px;padding:2px 4px;margin:-2px -4px}
+.cell:hover{background:var(--mark-2)}
+.cell.mod{box-shadow:inset 3px 0 0 var(--amber)}
+.cell.na{color:var(--ink-3)}
+/* gap & topic cards */
+.item{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.item.del{opacity:.55;background:#FAFBFA}
+.item.hl{outline:2px solid var(--green-2)}
+.item .meta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.item .desc{font-size:15.5px}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ev{display:inline-flex;gap:2px;align-items:center;font-size:12px;color:var(--ink-2)}
+.ev i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.ev i.o{background:var(--line)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:2px 12px;font-size:13px}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dl{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;font-size:14px;margin-top:6px}
+.dl dt{color:var(--ink-3)} .dl dd{margin:0}
+/* evidence — the memorable thing */
+.quote{font-family:var(--serif);font-size:15.5px;line-height:1.9;margin:10px 0 4px}
+.quote mark{background:linear-gradient(transparent 38%,var(--mark) 38%,var(--mark) 88%,transparent 88%);padding:0 2px;color:inherit}
+.src{border-left:3px solid var(--green);padding:4px 0 4px 14px;margin-bottom:18px}
+.src .doc{font-size:13px;color:var(--ink-2)}
+.pagetab{display:inline-block;background:var(--ink);color:#fff;font-size:12px;padding:0 7px;border-radius:3px;margin-left:6px}
+.verified{color:var(--green);font-size:12px}
+/* chat */
+.presets{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.presets button{text-align:left;border:1px solid var(--line);background:#FAFBFA;border-radius:6px;padding:6px 10px;font-size:14px}
+.msg{margin:10px 0;font-size:14px}
+.msg.q{text-align:right}
+.msg.q span{display:inline-block;background:var(--green-bg);padding:6px 10px;border-radius:8px}
+.msg.a{background:#FAFBFA;border:1px solid var(--line);border-radius:8px;padding:10px}
+.chatin{display:flex;gap:6px;margin-top:10px}
+.chatin input{flex:1}
+/* review */
+.review h3{font-family:var(--serif);font-size:18px;margin:18px 0 6px}
+.review p{font-family:var(--serif);line-height:2;margin:0 0 10px}
+.cite{font-family:var(--sans);font-size:12px;vertical-align:super;color:var(--green);cursor:pointer;text-decoration:none;padding:0 1px}
+.cite:hover{background:var(--mark)}
+/* modal & toast */
+.mask{position:fixed;inset:0;background:rgba(29,39,36,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:10px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:6px;z-index:60;max-width:90vw;font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.plist-run li{margin:6px 0;list-style:none}
+.plist-run{padding:0}
+.console{position:fixed;left:16px;bottom:16px;z-index:40}
+.console .box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;width:250px;font-size:13px;box-shadow:0 4px 18px rgba(29,39,36,.12)}
+.console .box label{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--ink);font-size:13px}
+.empty{text-align:center;padding:36px 12px;color:var(--ink-2)}
+.hint{font-size:13px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="proto-bar"><span><b>交互原型</b> 所有内容为模拟数据；选择的文件只显示清单，不读取正文。</span><button data-act="help">原型说明</button></div>
+<div id="app"></div>
+<div class="console" id="console"></div>
+<script>
+"use strict";
+/* ============ 状态 ============ */
+const STORE='gapfinder_proto_v1';
+const STEP_KEYS=['docs','matrix','gaps','topics','review'];
+const STEP_NAMES=['文献','对比矩阵','研究缺口','候选选题','综述草稿'];
+const COLS=['研究问题','方法','数据','主要结论','局限'];
+const GAP_TYPES=['方法','数据','情境','结论冲突'];
+let S;
+function load(){try{const t=localStorage.getItem(STORE);return t?JSON.parse(t):null}catch(e){return null}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
+function fresh(){return{users:{},user:null,projects:[],cur:null,step:'docs',side:'src',src:null,chat:{},flags:{fail:false,scatter:false,limit:false},seq:1,consoleOpen:false,filter:'全部',showDel:false,hl:null,lastUndo:null}}
+S=load()||fresh();
+const uid=()=>'id'+(S.seq++);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>S.cur==='demo'?DEMO:S.projects.find(p=>p.id===S.cur);
+const okDocs=p=>p.docs.filter(d=>d.status==='ok');
+const isCJK=s=>/[一-龥]/.test(s);
+
+/* ============ 模拟数据池 ============ */
+const DEMO_DOCS=[
+ ['数字普惠金融对农户收入的影响——基于CFPS数据','张明, 李华','经济研究',2021,'zh'],
+ ['Digital Village Construction and Rural Household Income: Evidence from China','Wang L, Chen Y','China Economic Review',2022,'en'],
+ ['互联网使用与农户创业','刘洋, 赵敏','中国农村经济',2020,'zh'],
+ ["E-commerce Adoption and Farmers' Welfare",'Li X, Zhou H','Food Policy',2023,'en'],
+ ['数字乡村建设的减贫效应','陈晨','农业经济问题',2022,'zh'],
+ ['Broadband Access and Rural Income Inequality','Smith J, Zhang Q','World Development',2021,'en'],
+ ['农村电商与县域经济增长','王磊, 孙婷','管理世界',2019,'zh'],
+ ['Mobile Payment and Household Consumption in Rural China','Huang K','Journal of Development Economics',2022,'en'],
+ ['数字技能与农民工返乡创业','周芳','中国人口科学',2023,'zh'],
+ ['Information Frictions in Agricultural Markets','Brown A, Liu M','American Journal of Agricultural Economics',2020,'en'],
+ ['数字鸿沟对农户收入差距的影响','吴昊, 郑丽','财贸经济',2021,'zh'],
+ ['Platform Economy and Smallholder Market Access','Garcia R, Xu T','Agricultural Economics',2023,'en']
+];
+const METHODS=['双重差分（DID）','固定效应面板回归','倾向得分匹配（PSM）','工具变量法（IV）','中介效应模型','断点回归设计'];
+const METHODS_EN=['difference-in-differences','fixed-effects panel regression','propensity score matching','instrumental variables','mediation analysis','regression discontinuity'];
+const DATAS=['CFPS 2014–2018 微观面板','CHFS 2017/2019','县域统计年鉴 2011–2020','自建问卷（n=1,204）','省级面板 2010–2019','CRRS 2020 农户调查'];
+const DATAS_EN=['CFPS 2014–2018 panel','CHFS 2017/2019','county yearbooks 2011–2020','a survey of 1,204 households','provincial panel 2010–2019','CRRS 2020'];
+const QUESTIONS=['数字金融是否提高农户收入','数字乡村建设对家庭收入的影响','互联网使用能否促进农户创业','电商采纳对农户福利的影响','数字乡村的减贫效应','宽带接入与农村收入不平等','农村电商与县域经济增长','移动支付与农村消费','数字技能对返乡创业的作用','信息摩擦对农产品市场的影响','数字鸿沟与收入差距','平台经济与小农市场接入'];
+const CONCL=['显著提高农户收入，且对低收入组作用更大','提高家庭收入约 6.3%','显著促进创业，主要通过信息渠道','提高农户净收入与消费','显著降低贫困发生率','扩大了收入差距','促进县域 GDP 增长','提升消费水平','显著促进返乡创业','降低价格离散','扩大收入差距','改善市场接入'];
+const LIMITS=['仅使用省级层面数据，无法识别县域差异','样本期较短，难以观察长期效应','未区分数字接入与数字技能','样本集中在东部地区','未讨论机制路径','测度采用单一指标','未考虑合作社等组织的中介作用','因果识别依赖平行趋势假设','样本未覆盖少数民族地区','面板仅两期','研究结论与部分文献相反','未考虑合作社的中介作用'];
+const GAP_POOL=[
+ {t:'数据',d:['现有研究多用省级或全国微观数据，缺少县域层面的实证，难以识别县域数字基础设施差异的作用。','多数文献停留在省级或全国样本，县域尺度的证据仍然空缺。'],docs:[0,4,5,10]},
+ {t:'方法',d:['多数研究用双重差分或固定效应估计平均效应，较少识别异质性处理效应和机制路径。','现有因果识别以平均效应为主，异质性与作用机制的检验不足。'],docs:[1,2,7]},
+ {t:'情境',d:['研究集中在东部或全国样本，西部欠发达地区和少数民族地区的证据不足。','西部与民族地区样本缺位，结论外推性存疑。'],docs:[3,6,8]},
+ {t:'结论冲突',d:['数字化对农户收入差距的影响结论相反：部分研究发现缩小差距，部分发现扩大差距。','关于收入差距，文献出现「缩小」与「扩大」两种相反结论，尚无研究解释分歧来源。'],docs:[5,10]},
+ {t:'方法',d:['对数字技能的测度多用单一指标，缺少区分「接入」与「技能」的多维测度。','数字技能测度粗糙，接入与使用能力常被混为一谈。'],docs:[8,9]},
+ {t:'数据',d:['缺少长期追踪数据，多为 2～3 期短面板，难以观察长期效应。','短面板占主导，数字化的长期收入效应几乎无人检验。'],docs:[0,7,11]},
+ {t:'情境',d:['平台经济研究未考虑合作社等农民组织的中介作用。','合作社在平台经济中的角色未被讨论。'],docs:[11],single:true}
+];
+const TOPIC_POOL=[
+ [['县域数字基础设施对农户收入的影响：基于县域面板的准自然实验','中','县域统计年鉴、CFPS 县级匹配','双重差分、事件研究法'],['县域宽带普及与农户收入分化','低','县域年鉴、省统计公报','固定效应面板']],
+ [['数字金融影响农户收入的异质性与机制：因果森林方法','高','CFPS 微观面板','因果森林、中介效应'],['数字乡村政策的收入效应机制检验','中','CHFS','中介效应模型']],
+ [['西部民族地区数字乡村建设的增收效应','中','实地问卷（需自行采集）','PSM-DID'],['西部农户电商参与的收入效应','中','CRRS','倾向得分匹配']]
+ ,[['数字化为何扩大或缩小收入差距：基于数字技能门槛的解释','高','CFPS + 数字技能问卷','门槛回归'],['数字鸿沟与收入差距：分位数回归证据','中','CHFS','分位数回归']],
+ [['农户数字技能的多维测度及其收入效应','中','自建问卷','因子分析、OLS'],['数字接入与数字技能对创业的差异化影响','中','CFPS','IV 估计']],
+ [['数字化对农户收入的长期效应：基于 CFPS 2010–2020 长面板','中','CFPS 多期','动态面板 GMM'],['数字乡村建设的持续性收入效应','低','省级长面板','事件研究法']],
+ [['合作社在平台经济中对小农增收的中介作用','中','合作社调研数据','中介效应模型']]
+];
+const INNOV=['首次在县域尺度识别','引入新方法识别异质性','补充欠发达地区证据','解释已有研究的结论分歧','提出多维测度','检验长期效应','引入组织视角'];
+const EXT_PAPERS=[
+ ['County-level Broadband Expansion and Farm Household Income',2024],['Heterogeneous Effects of Digital Finance on Rural Income: A Causal Forest Approach',2023],
+ ['Digital Infrastructure in Western China and Poverty Reduction',2023],['Digital Skills, Internet Access and Income Inequality in Rural China',2025],
+ ['Long-run Effects of Rural Digitalization: Evidence from Panel Data',2024]
+];
+const MISSING=[['The Economics of Digital Development (Goldfarb & Tucker)',2019,2140],['ICT and Rural Development: A Review (Aker & Mbiti)',2010,3120],['Internet Use and Income in Rural China (Zhou et al.)',2018,860]];
+
+/* ============ 生成器（模拟） ============ */
+function docMeta(p,i){const d=okDocs(p)[i];return d}
+function quoteFor(d,kind,i){
+  const zh=d.lang==='zh';const k=(i+d.idx)%6;
+  if(kind==='method')return zh?`本文采用${METHODS[k]}，以${DATAS[k]}为样本进行估计。`:`We employ ${METHODS_EN[k]} using ${DATAS_EN[k]}.`;
+  if(kind==='concl')return zh?`结果表明，数字化${CONCL[d.idx%12]}。`:`Results show that digitalization ${['raises','increases','improves'][k%3]} household income significantly.`;
+  if(kind==='limit')return zh?`需要指出的是，本文${LIMITS[d.idx%12]}，有待后续研究补充。`:`A limitation of this study is that it ${['relies on provincial data only','uses a short panel','does not separate access from skills'][k%3]}.`;
+  return zh?`本文旨在回答：${QUESTIONS[d.idx%12]}？`:`This paper asks whether ${['digital finance','broadband','e-commerce'][k%3]} affects rural income.`;
+}
+function page(d,salt){return 1+((d.idx*7+salt*3)%Math.max(2,d.pages-1))}
+function genMatrix(p){
+  return okDocs(p).map((d,i)=>{
+    const k=(i+d.idx)%6;
+    const vals=[QUESTIONS[d.idx%12],METHODS[k],DATAS[k],CONCL[d.idx%12],LIMITS[d.idx%12]];
+    const kinds=['q','method','method','concl','limit'];
+    return{doc:d.id,cells:vals.map((v,c)=>({v:(p.id!=='demo'&&!d.demo&&c===2&&i%5===4)?'不适用':v,mod:false,src:{doc:d.id,page:page(d,c),quote:quoteFor(d,kinds[c],i)}}))};
+  });
+}
+function cite(p,docIdx,kind){const ds=okDocs(p);const d=ds[docIdx%ds.length];return{doc:d.id,page:page(d,kind==='limit'?4:3),quote:quoteFor(d,kind,docIdx)}}
+function genGaps(p,variant){
+  if(S.flags.scatter)return[];
+  const n=okDocs(p).length;
+  const items=GAP_POOL.map((g,i)=>{
+    const ids=[...new Set(g.docs.map(x=>x%n))];
+    const cites=ids.map((x,j)=>cite(p,x,g.t==='结论冲突'?'concl':(j%2?'limit':'method')));
+    return{id:uid(),pool:i,type:g.t,desc:g.d[variant%2],cites,single:!!g.single||ids.length<2,status:'keep',mod:false,depDel:false};
+  });
+  items.sort((a,b)=>(a.single-b.single)||(b.cites.length-a.cites.length));
+  return items.slice(0,8);
+}
+function genTopics(p,gaps,variant){
+  const out=[];
+  gaps.filter(g=>g.status==='keep').forEach((g,gi)=>{
+    const pool=TOPIC_POOL[g.pool!=null?g.pool:gi%TOPIC_POOL.length]||TOPIC_POOL[0];
+    const list=variant%2?pool.slice().reverse():pool;
+    list.slice(0,g.mod?1:list.length).forEach((t,ti)=>{
+      out.push({id:uid(),gap:g.id,title:t[0],innov:INNOV[(g.pool||0)%INNOV.length]+'；对应缺口：'+g.desc.slice(0,18)+'…',diff:t[1],diffWhy:t[1]==='高'?'需要掌握较新的计量方法，数据整理量大':t[1]==='中'?'方法常规，但数据需要匹配或补充采集':'公开数据可得，方法成熟',data:t[2],method:t[3],like:false,mod:false,check:null,cites:g.cites.slice(0,1)});
+    });
+  });
+  return out;
+}
+function genReview(p,gaps,topics){
+  const keep=gaps.filter(g=>g.status==='keep');
+  const c=(g,i)=>g&&g.cites[i%g.cites.length];
+  const refs=[];const R=(x)=>{if(!x)return'';refs.push(x);return`[${refs.length}]`};
+  const g0=keep[0],g1=keep[1]||keep[0],g2=keep[2]||keep[0];
+  const like=topics.find(t=>t.like)||topics[0];
+  const text=
+`## 研究现状
+围绕「${p.direction}」，已有研究普遍发现数字化对农户收入具有正向作用${R(c(g0,0))}，并通过信息获取、金融可得和市场接入等渠道发挥影响${R(c(g1,0))}。在方法上，现有文献以双重差分和固定效应模型为主${R(c(g1,1))}。
+## 研究缺口
+${keep.slice(0,3).map(g=>g.desc.replace(/。$/,'')+R(c(g,0))+'。').join('')}
+## 本研究切入点
+${like?`针对上述缺口，本研究拟以「${like.title}」为题，${like.innov.split('；')[0]}，采用${like.method}，使用${like.data}开展实证分析${R(c(g0,1))}。`:'请先在「候选选题」中勾选感兴趣的选题。'}`;
+  return{text,refs,mod:false};
+}
+
+/* ============ 示例项目（只读） ============ */
+const DEMO=(()=>{
+  const p={id:'demo',demo:true,readonly:true,name:'示例：数字乡村与农户收入',direction:'数字乡村建设对农户收入的影响',updated:'2026-11-28',docs:DEMO_DOCS.map((x,i)=>({id:'dd'+i,idx:i,name:x[0]+'.pdf',title:x[0],author:x[1],journal:x[2],year:x[3],lang:x[4],size:(1.2+i*0.37)*1048576,pages:12+i%9,status:'ok',demo:true})),steps:{},stale:{},running:null};
+  const saveSeq=S.seq;
+  p.steps.matrix={status:'done',rows:genMatrix(p)};
+  p.steps.gaps={status:'done',items:genGaps(Object.assign({},p),0)};
+  p.steps.topics={status:'done',items:genTopics(p,p.steps.gaps.items,0)};
+  p.steps.topics.items[0].like=true;
+  p.steps.review=Object.assign({status:'done'},genReview(p,p.steps.gaps.items,p.steps.topics.items));
+  p.steps.docs={status:'done'};
+  S.seq=saveSeq;
+  return p;
+})();
+// 示例项目在场景标志变化时也保持原样
+DEMO.steps.gaps.items.length||(DEMO.steps.gaps.items=[]);
+
+/* ============ 通用 UI ============ */
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function modal(title,body,btns){
+  closeModal();
+  const m=document.createElement('div');m.className='mask';m.id='mask';
+  m.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="mbody">${body}</div><div class="foot">${btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-mbtn="${i}">${esc(b.t)}</button>`).join('')}</div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-mbtn]');if(b){const f=btns[+b.dataset.mbtn].fn;if(!f||f()!==false)closeModal()}else if(e.target===m)closeModal()});
+  const f=m.querySelector('input,textarea,button');f&&f.focus();
+}
+function closeModal(){const m=document.getElementById('mask');m&&m.remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function guardRO(){const p=cur();if(p&&p.readonly){toast('示例项目是只读的。新建项目即可体验生成和编辑。');return true}return false}
+function docById(p,id){return p.docs.find(d=>d.id===id)}
+
+/* ============ 渲染 ============ */
+function render(){
+  const app=document.getElementById('app');
+  if(!S.user){app.innerHTML=viewLogin();}
+  else if(!S.cur){app.innerHTML=viewProjects();}
+  else if(!cur()){S.cur=null;return render();}
+  else app.innerHTML=viewWorkspace();
+  renderConsole();
+  save();
+}
+function viewLogin(){
+  const reg=S._reg;
+  return`<div class="login"><h1>研究缺口与选题助手</h1><p class="muted">上传一批文献，找到有原文证据支撑的研究缺口和选题。</p>
+  <div class="tabs" role="tablist"><button class="${reg?'':'on'}" data-act="loginTab" data-v="0">登录</button><button class="${reg?'on':''}" data-act="loginTab" data-v="1">注册</button></div>
+  <label for="em">邮箱</label><input id="em" type="email" placeholder="you@example.edu.cn" autocomplete="username">
+  <label for="pw">密码</label><input id="pw" type="password" placeholder="至少 6 位" autocomplete="${reg?'new-password':'current-password'}">
+  <div class="err" id="lerr"></div>
+  <button class="btn primary" style="width:100%;margin-top:6px" data-act="${reg?'register':'login'}">${reg?'注册并登录':'登录'}</button>
+  <p class="hint">原型提示：账号只保存在本机浏览器，不发送验证邮件（PRD U-4）。</p></div>`;
+}
+function viewProjects(){
+  const mine=S.projects.filter(p=>p.owner===S.user).sort((a,b)=>b.updatedTs-a.updatedTs);
+  return`<div class="wrap"><div class="topline"><h1>我的项目</h1><span class="sp"></span><span class="muted">${esc(S.user)}</span><button class="btn" data-act="logout">退出登录</button><button class="btn primary" data-act="newProject">新建项目</button></div>
+  <div class="plist">
+   <div class="pcard"><div><span class="tag mark">示例 · 只读</span></div><h3>${esc(DEMO.name)}</h3><p class="muted" style="margin:0">12 篇文献，四步结果都已生成。第一次用可以先看看。</p><div class="acts"><button class="btn primary" data-act="open" data-id="demo">打开示例</button></div></div>
+   ${mine.map(p=>`<div class="pcard"><h3>${esc(p.name)}</h3><p style="margin:0">${esc(p.direction)}</p><p class="muted" style="margin:0;font-size:13px">${p.docs.length} 篇文献 · 进度：${progressText(p)} · 更新于 ${new Date(p.updatedTs).toLocaleString('zh-CN',{hour12:false})}</p><div class="acts"><button class="btn primary" data-act="open" data-id="${p.id}">打开</button><button class="btn" data-act="renameProject" data-id="${p.id}">改名</button><button class="btn danger" data-act="delProject" data-id="${p.id}">删除</button></div></div>`).join('')}
+   ${mine.length?'':`<div class="pcard" style="border-style:dashed;justify-content:center;text-align:center"><p class="muted">还没有项目。新建一个项目，上传同一方向的 5～30 篇文献就能开始。</p><div><button class="btn primary" data-act="newProject">新建项目</button></div></div>`}
+  </div></div>`;
+}
+function progressText(p){const done=STEP_KEYS.filter(k=>p.steps[k]&&p.steps[k].status==='done').length;return p.running?'生成中':done===0?'未开始':done===5?'已完成':`${STEP_NAMES[done-1]}完成`}
+function stepState(p,k){const s=p.steps[k];return s?s.status:'none'}
+function canEnter(p,k){
+  const i=STEP_KEYS.indexOf(k);if(i<=1)return i===0||okDocs(p).length>=5||stepState(p,'matrix')!=='none';
+  return stepState(p,STEP_KEYS[i-1])==='done'||stepState(p,k)!=='none';
+}
+function viewWorkspace(){
+  const p=cur();
+  const stepsHtml=STEP_KEYS.map((k,i)=>{const st=stepState(p,k);const cls=[st==='done'?'done':'',st==='running'?'run':'',st==='failed'?'fail':'',S.step===k?'on':''].join(' ');return`<button class="step ${cls}" data-act="goStep" data-k="${k}" aria-current="${S.step===k?'step':'false'}"><span class="n">${st==='done'?'✓':i+1}</span>${STEP_NAMES[i]}${p.stale[k]?' <span class="tag amber">需更新</span>':''}${i<4?'<span class="arrow">—</span>':''}</button>`}).join('');
+  return`<div class="wshead"><div class="wrap"><button class="btn ghost" data-act="back">← 我的项目</button><h1>${esc(p.name)}</h1>${p.readonly?'<span class="tag mark">示例 · 只读</span>':''}<span class="sp"></span>
+   <button class="btn" data-act="export">导出</button><button class="btn primary" data-act="runAll">${p.running?'生成中…':'一键跑完'}</button></div>
+   <div class="wrap" style="padding-top:0;padding-bottom:0"><nav class="steps" aria-label="步骤">${stepsHtml}</nav></div></div>
+  <div class="wrap"><div class="grid"><main>${p.running?runBanner(p):''}${viewStep(p)}</main><aside class="panel side">${viewSide(p)}</aside></div></div>`;
+}
+function runBanner(p){const r=p.running;const pct=Math.round(r.pct||0);return`<div class="banner info" role="status"><b>一键跑完进行中</b><span>${esc(r.label||'')}</span><span class="sp"></span><button class="btn small" data-act="runDetail">查看进度</button><div style="flex-basis:100%"><div class="bar"><i style="width:${pct}%"></i></div></div></div>`}
+function boundary(p){return`<div class="banner info">以上结论仅基于你上传的 <b>${okDocs(p).length}</b> 篇文献，不代表全领域。</div>`}
+function englishHint(){return`<p class="hint">仅检索英文公开库（Semantic Scholar / OpenAlex），中文文献覆盖有限，结果仅供参考。</p>`}
+function staleBanner(p,k){
+  let h='';
+  if(p.stale[k])h+=`<div class="banner warn">上游内容已变更，这一步的结果可能过时。<span class="sp"></span><button class="btn small" data-act="regen" data-k="${k}">重新生成</button></div>`;
+  if(S.lastUndo&&S.lastUndo.pid===p.id&&S.lastUndo.k===k)h+=`<div class="banner info">已重新生成，保留了 ${S.lastUndo.kept} 条你修改过的内容。<span class="sp"></span><button class="btn small" data-act="undo">撤销重新生成</button></div>`;
+  return h;
+}
+function failBanner(k){return`<div class="banner err">本步生成失败（已自动重试 2 次）。请重试。<span class="sp"></span><button class="btn small" data-act="runStep" data-k="${k}">重试</button></div>`}
+function viewStep(p){
+  switch(S.step){case'docs':return viewDocs(p);case'matrix':return viewMatrix(p);case'gaps':return viewGaps(p);case'topics':return viewTopics(p);case'review':return viewReview(p)}
+}
+/* ---- ① 文献 ---- */
+function viewDocs(p){
+  const ok=okDocs(p).length;const parsing=p.docs.some(d=>d.status==='parsing');
+  const rows=p.docs.map(d=>`<tr><td>${esc(d.name)}${d.demo?'':'<div class="hint">'+(d.title?esc(d.title):'')+(d.author?' · '+esc(d.author):' · 作者 [未知]')+(d.year?' · '+d.year:' · 年份 [未知]')+'</div>'}</td><td>${(d.size/1048576).toFixed(1)} MB</td><td>${d.lang==='zh'?'中文':d.lang==='en'?'英文':'—'}</td>
+   <td>${d.status==='parsing'?'<span class="tag gray">解析中…</span>':d.status==='ok'?'<span class="tag">解析成功</span>':`<span class="tag red">失败</span><div style="color:var(--red);font-size:13px">${esc(d.reason)}</div>`}</td>
+   <td style="white-space:nowrap">${d.status==='ok'&&!d.demo?`<button class="btn small" data-act="editMeta" data-id="${d.id}">补填信息</button> `:''}<button class="btn small danger" data-act="delDoc" data-id="${d.id}">删除</button></td></tr>`).join('');
+  return`<div class="panel"><div class="sechead"><h2>① 文献</h2><span class="sp"></span><span class="muted">${p.docs.length} 个文件 · 成功 ${ok} 篇</span></div>
+  ${p.readonly?'':`<div class="drop"><p><b>选择 PDF 文件</b>（可多选）</p><p class="hint">建议上传 10～30 篇同一方向的文献；仅支持可复制文字的 PDF，单篇不超过 20MB，每个项目 5～30 篇。</p>
+   <p><label class="btn primary" style="display:inline-block;color:#fff;margin:0">选择文件<input type="file" multiple id="fileIn" style="display:none"></label> <button class="btn" data-act="addDemoDocs">使用演示文献（12 篇）</button> <button class="btn" data-act="addBadDocs">添加异常文件样例</button></p>
+   <p class="hint">原型只读取文件名和大小，不读取正文。文件名含「扫描」「加密」「损坏」可模拟对应的解析失败。</p></div>`}
+  ${p.docs.length?`<div class="tbl-wrap" style="margin-top:16px"><table><thead><tr><th>文件</th><th>大小</th><th>语言</th><th>解析状态</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
+  ${!p.readonly&&p.docs.length&&!parsing&&ok<5?`<div class="banner warn" style="margin-top:14px">至少需要 5 篇成功解析的文献，当前 ${ok} 篇。</div>`:''}
+  ${ok>=5&&!parsing?missingCard(p):''}
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
+   ${p.readonly?`<button class="btn primary" data-act="goStep" data-k="matrix">查看对比矩阵</button>`:`<button class="btn primary" data-act="genFromDocs">${stepState(p,'matrix')==='done'?'查看对比矩阵':'下一步：生成对比矩阵'}</button>`}</div></div>`;
+}
+function missingCard(p){
+  if(p.readonly)return'';
+  if(S.flags.limit)return`<div class="banner warn" style="margin-top:14px">文献集补全提示：暂时无法检索，请稍后再试。</div>`;
+  return`<div class="item" style="margin-top:16px;background:#FAFBFA"><h3>你的文献集可能漏掉了这几篇高被引文献</h3><p class="hint" style="margin:4px 0 8px">它们被你上传的多篇文献共同引用，但不在项目中。只做提示，需要的话请自行下载后上传。</p>
+   <ul style="margin:0;padding-left:20px">${MISSING.map(m=>`<li>${esc(m[0])}（${m[1]}，被引 ${m[2]}）<a href="https://www.semanticscholar.org/search?q=${encodeURIComponent(m[0])}" target="_blank" rel="noopener">在 Semantic Scholar 查看</a></li>`).join('')}</ul>${englishHint()}</div>`;
+}
+/* ---- ② 矩阵 ---- */
+function viewMatrix(p){
+  const s=p.steps.matrix;
+  let body;
+  if(!s)body=`<div class="empty"><p>还没有生成对比矩阵。</p><button class="btn primary" data-act="runStep" data-k="matrix">生成对比矩阵</button></div>`;
+  else if(s.status==='running')body=`<div class="empty"><p>正在逐篇抽取… ${s.prog||0} / ${okDocs(p).length} 篇</p><div class="bar"><i style="width:${Math.round(100*(s.prog||0)/Math.max(1,okDocs(p).length))}%"></i></div></div>`;
+  else if(s.status==='failed')body=failBanner('matrix');
+  else body=`<p class="hint">点击任一单元格，右侧显示原文出处，并可以编辑这一格（也可以双击单元格）。橙色竖线表示你修改过。</p><div class="tbl-wrap"><table><thead><tr><th>文献</th>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${s.rows.filter(r=>docById(p,r.doc)).map((r,ri)=>{const d=docById(p,r.doc);return`<tr><td style="min-width:150px"><b style="font-weight:600">${esc((d.title||d.name).slice(0,28))}${(d.title||d.name).length>28?'…':''}</b><div class="hint">${esc(d.author||'[未知]')} · ${d.year||'[未知]'}</div></td>${r.cells.map((c,ci)=>`<td style="min-width:120px"><div class="cell ${c.mod?'mod':''} ${c.v==='不适用'?'na':''}" tabindex="0" data-act="srcCell" data-r="${ri}" data-c="${ci}" data-dbl="editCell">${esc(c.v)}</div></td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">${p.readonly?'':`<button class="btn" data-act="regen" data-k="matrix">重新生成</button>`}<button class="btn primary" data-act="nextFrom" data-k="matrix">${stepState(p,'gaps')==='done'?'查看研究缺口':'下一步：找研究缺口'}</button></div>`;
+  return`<div class="panel"><div class="sechead"><h2>② 对比矩阵</h2><span class="sp"></span>${s&&s.status==='done'?`<span class="muted">${s.rows.length} 篇 × 5 列</span>`:''}</div>${staleBanner(p,'matrix')}${body}</div>`;
+}
+/* ---- ③ 缺口 ---- */
+function evDots(n){let h='';for(let i=0;i<5;i++)h+=`<i class="${i<n?'':'o'}"></i>`;return`<span class="ev" title="${n} 篇支持">${h}&nbsp;${n} 篇支持</span>`}
+function viewGaps(p){
+  const s=p.steps.gaps;let body;
+  if(!s)body=`<div class="empty"><p>还没有找研究缺口。</p><button class="btn primary" data-act="runStep" data-k="gaps">找研究缺口</button></div>`;
+  else if(s.status==='running')body=`<div class="empty"><p>正在跨文献对比，寻找研究缺口…</p><div class="bar"><i style="width:60%"></i></div></div>`;
+  else if(s.status==='failed')body=failBanner('gaps');
+  else if(!s.items.length)body=`<div class="banner warn">当前文献集主题分散，没有找到有足够证据的研究缺口。建议聚焦一个方向、补充同主题文献后重试。<span class="sp"></span>${p.readonly?'':'<button class="btn small" data-act="regen" data-k="gaps">重试</button>'}</div>`;
+  else{
+    const list=s.items.filter(g=>(S.filter==='全部'||g.type===S.filter)&&(S.showDel||g.status==='keep'));
+    const delN=s.items.filter(g=>g.status==='del').length;
+    body=`${boundary(p)}<div class="sechead"><div class="filters">${['全部',...GAP_TYPES].map(t=>`<button class="${S.filter===t?'on':''}" data-act="filter" data-v="${t}">${t}</button>`).join('')}</div><span class="sp"></span>${delN?`<button class="btn ghost" data-act="toggleDel">${S.showDel?'隐藏':'显示'}已删除（${delN}）</button>`:''}</div>
+    ${list.map(g=>{const idx=s.items.indexOf(g)+1;return`<div class="item ${g.status==='del'?'del':''} ${S.hl===g.id?'hl':''}" id="g_${g.id}"><div style="display:flex;gap:8px;align-items:baseline"><b>缺口 ${idx}</b>${g.mod?'<span class="tag amber">已修改</span>':''}${g.depDel?'<span class="tag red">依据已删除</span>':''}${g.status==='del'?'<span class="tag gray">已删除</span>':''}</div>
+     <div class="desc" id="gd_${g.id}">${esc(g.desc)}</div>
+     <div class="meta"><span class="tag">${g.type}缺口</span>${g.single?'<span class="tag gray">单篇自述局限</span>':'<span class="tag">跨文献对比</span>'}${evDots(new Set(g.cites.map(c=>c.doc)).size)}</div>
+     <div class="acts"><button class="btn small" data-act="srcGap" data-id="${g.id}">查看出处（${g.cites.length}）</button>${p.readonly?'':g.status==='keep'?`<button class="btn small" data-act="editGap" data-id="${g.id}">修改</button><button class="btn small danger" data-act="delGap" data-id="${g.id}">删除</button>`:`<button class="btn small" data-act="restoreGap" data-id="${g.id}">恢复</button>`}</div></div>`}).join('')||'<p class="muted">这个类型下没有缺口。</p>'}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap">${p.readonly?'':`<button class="btn" data-act="regen" data-k="gaps">重新生成</button>`}<button class="btn primary" data-act="nextFrom" data-k="gaps">${stepState(p,'topics')==='done'?'查看候选选题':'下一步：推导候选选题'}</button></div>`;
+  }
+  return`<div class="panel"><div class="sechead"><h2>③ 研究缺口</h2><span class="sp"></span><span class="hint">跨文献对比得出的缺口排在前面</span></div>${staleBanner(p,'gaps')}${body}</div>`;
+}
+/* ---- ④ 选题 ---- */
+function viewTopics(p){
+  const s=p.steps.topics;let body;
+  if(!s)body=`<div class="empty"><p>还没有推导候选选题。只会针对保留的缺口推导。</p><button class="btn primary" data-act="runStep" data-k="topics">推导候选选题</button></div>`;
+  else if(s.status==='running')body=`<div class="empty"><p>正在从缺口推导选题…</p><div class="bar"><i style="width:60%"></i></div></div>`;
+  else if(s.status==='failed')body=failBanner('topics');
+  else if(!s.items.length)body=`<div class="banner warn">没有保留的研究缺口，无法推导选题。请回到「研究缺口」恢复或重新生成缺口。<span class="sp"></span><button class="btn small" data-act="goStep" data-k="gaps">回到研究缺口</button></div>`;
+  else{
+    const gaps=p.steps.gaps.items;
+    body=`<p class="hint">每个选题都标明来自哪个缺口。勾选「感兴趣」的选题会用在综述的「本研究切入点」。</p>`+s.items.map((t,ti)=>{const g=gaps.find(x=>x.id===t.gap);const gi=g?gaps.indexOf(g)+1:null;return`<div class="item"><div style="display:flex;gap:8px;align-items:flex-start"><label style="margin:2px 0 0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-act="likeTopic" data-id="${t.id}" ${t.like?'checked':''} ${p.readonly?'disabled':''}> 感兴趣</label><span class="sp" style="flex:1"></span>${t.mod?'<span class="tag amber">已修改</span>':''}${g&&g.depDel?'<span class="tag red">依据已删除</span>':''}</div>
+     <h3 style="font-family:var(--serif);font-size:17px;margin:6px 0">${esc(t.title)}</h3>
+     <dl class="dl"><dt>来源缺口</dt><dd>${g?`<button class="btn ghost" style="padding:0" data-act="jumpGap" data-id="${g.id}">缺口 ${gi}：${esc(g.desc.slice(0,26))}…</button>`:'（缺口已删除）'}</dd><dt>创新点</dt><dd>${esc(t.innov)}</dd><dt>难度</dt><dd>${t.diff} — ${esc(t.diffWhy)}</dd><dt>所需数据</dt><dd>${esc(t.data)}</dd><dt>方法</dt><dd>${esc(t.method)}</dd></dl>
+     <div class="acts"><button class="btn small" data-act="srcTopic" data-id="${t.id}">查看依据</button><button class="btn small" data-act="checkTopic" data-id="${t.id}" data-i="${ti}">这个选题有人做过吗？</button></div>
+     ${t.check?checkView(t.check):''}</div>`}).join('')+
+    `<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap">${p.readonly?'':`<button class="btn" data-act="regen" data-k="topics">重新生成</button>`}<button class="btn primary" data-act="nextFrom" data-k="topics">${stepState(p,'review')==='done'?'查看综述草稿':'下一步：生成综述草稿'}</button></div>`;
+  }
+  return`<div class="panel"><div class="sechead"><h2>④ 候选选题</h2></div>${staleBanner(p,'topics')}${body}</div>`;
+}
+function checkView(c){
+  if(c==='loading')return`<div class="banner info" style="margin-top:10px">正在检索英文公开库…</div>`;
+  if(c==='limit')return`<div class="banner warn" style="margin-top:10px">暂时无法检索，请稍后再试。</div>`;
+  if(c.length===0)return`<div class="banner info" style="margin-top:10px;display:block">英文公开库未检索到相似研究（不代表无人研究）。${englishHint()}</div>`;
+  return`<div style="margin-top:10px;background:#FAFBFA;border-radius:6px;padding:10px 12px"><b style="font-size:14px">近 3 年最相近的研究（${c.length} 篇）</b><ul style="margin:6px 0;padding-left:20px;font-size:14px">${c.map(x=>`<li>${esc(x[0])}（${x[1]}）<a href="https://www.semanticscholar.org/search?q=${encodeURIComponent(x[0])}" target="_blank" rel="noopener">查看</a><div class="hint">相似点：${esc(x[2])}</div></li>`).join('')}</ul>${englishHint()}</div>`;
+}
+/* ---- ⑤ 综述 ---- */
+function reviewHtml(r){
+  return r.text.split('\n').map(l=>{
+    if(l.startsWith('## '))return`<h3>${esc(l.slice(3))}</h3>`;
+    if(!l.trim())return'';
+    return`<p>${esc(l).replace(/\[(\d+)\]/g,(m,n)=>r.refs[n-1]?`<a class="cite" tabindex="0" data-act="srcRef" data-n="${n}">[${n}]</a>`:m)}</p>`;
+  }).join('');
+}
+function viewReview(p){
+  const s=p.steps.review;let body;
+  if(!s)body=`<div class="empty"><p>还没有生成综述草稿。草稿按「研究现状 → 研究缺口 → 本研究切入点」组织。</p><button class="btn primary" data-act="runStep" data-k="review">生成综述草稿</button></div>`;
+  else if(s.status==='running')body=`<div class="empty"><p>正在按大纲撰写段落…</p><div class="bar"><i style="width:60%"></i></div></div>`;
+  else if(s.status==='failed')body=failBanner('review');
+  else if(S.editReview)body=`<p class="hint">编辑时，[数字] 是引用标记，请保留。</p><textarea id="revText" style="min-height:360px;font-family:var(--serif);line-height:1.9">${esc(s.text)}</textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" data-act="cancelReview">取消</button><button class="btn primary" data-act="saveReview">保存</button></div>`;
+  else body=`${s.mod?'<span class="tag amber">已修改</span>':''}<div class="review">${reviewHtml(s)}</div><p class="hint">点击上标数字查看原文出处。这是段落草稿，不是完整成文。</p>
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">${p.readonly?'':`<button class="btn" data-act="regen" data-k="review">重新生成</button><button class="btn" data-act="editReview">编辑</button>`}<button class="btn primary" data-act="export">导出</button></div>`;
+  return`<div class="panel"><div class="sechead"><h2>⑤ 综述草稿</h2></div>${staleBanner(p,'review')}${body}</div>`;
+}
+/* ---- 右侧面板 ---- */
+function viewSide(p){
+  const tab=S.side;
+  return`<div class="tabs" role="tablist"><button class="${tab==='src'?'on':''}" data-act="sideTab" data-v="src">原文对照</button><button class="${tab==='chat'?'on':''}" data-act="sideTab" data-v="chat">对这一步追问</button></div><div class="body">${tab==='src'?viewSrc(p):viewChat(p)}</div>`;
+}
+function viewSrc(p){
+  if(!S.src||S.src.pid!==p.id)return`<p class="muted">点击矩阵单元格、缺口的「查看出处」、选题的「查看依据」或综述里的上标数字，原文引句会显示在这里。</p>`;
+  const list=S.src.items;
+  const editBtn=S.src.cell&&!p.readonly&&S.step==='matrix'?`<p style="margin:-4px 0 14px"><button class="btn small" data-act="editCell" data-r="${S.src.cell.r}" data-c="${S.src.cell.c}">编辑这一格</button></p>`:'';
+  return`<p style="margin:0 0 12px"><b>${esc(S.src.title)}</b></p>`+editBtn+list.map(c=>{const d=docById(p,c.doc);return`<div class="src"><div class="quote"><mark>${esc(c.quote)}</mark></div><div class="doc">${d?esc(d.title||d.name):'<span style="color:var(--red)">依据已删除</span>'}<span class="pagetab">第 ${c.page} 页</span></div><div class="verified">✓ 已在原文第 ${c.page} 页逐字核对</div></div>`}).join('')+`<p class="hint">页码为 PDF 文件的物理页序号。原型中的引句为模拟数据。</p>`;
+}
+const PRESETS={matrix:['这几篇在方法上有什么共同短板？'],gaps:['这个缺口有人做过吗？','换个角度再找几个'],topics:['这个选题需要什么数据？'],review:['帮我把「研究现状」写得更具体一些']};
+function viewChat(p){
+  const k=S.step;
+  if(k==='docs')return`<p class="muted">追问针对当前步骤的结果。生成对比矩阵后就可以追问了。</p>`;
+  if(!p.steps[k]||p.steps[k].status!=='done')return`<p class="muted">这一步生成完成后就可以追问。</p>`;
+  const key=p.id+'_'+k;const msgs=S.chat[key]||[];
+  const canAdd=k!=='matrix'&&!p.readonly;
+  return`<div class="presets">${PRESETS[k].map(q=>`<button data-act="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  ${msgs.map((m,i)=>m.q?`<div class="msg q"><span>${esc(m.q)}</span></div>`:`<div class="msg a">${esc(m.a)}${canAdd?`<div style="margin-top:8px">${m.added?'<span class="tag">已加入</span>':`<button class="btn small" data-act="addAns" data-i="${i}">加入${STEP_NAMES[STEP_KEYS.indexOf(k)]}</button>`}</div>`:k==='matrix'?'<div class="hint" style="margin-top:6px">矩阵步骤的回答仅供参考，不加入表格。</div>':''}</div>`).join('')}
+  <div class="chatin"><input type="text" id="chatIn" placeholder="输入问题，回车发送" aria-label="追问内容"><button class="btn primary" data-act="askInput">发送</button></div>`;
+}
+function answerFor(k,q){
+  const A={
+   '这几篇在方法上有什么共同短板？':'从矩阵看，有 7 篇使用双重差分或固定效应模型，主要识别平均效应；只有 2 篇检验了作用机制，没有文献讨论异质性处理效应。',
+   '这个缺口有人做过吗？':'在你上传的文献中，没有文献直接回答这个问题。如需检查外部文献，可在「候选选题」中使用「这个选题有人做过吗？」。',
+   '换个角度再找几个':'补充一个缺口：现有研究多关注收入水平，较少关注收入稳定性（波动），数字金融是否降低农户收入波动尚缺证据。',
+   '这个选题需要什么数据？':'建议使用 CFPS 2010–2020 多期数据，并与县域统计年鉴中的宽带普及率匹配；如研究西部地区，需要补充实地问卷。',
+   '帮我把「研究现状」写得更具体一些':'补充段落：从研究对象看，现有文献多以全国或东部样本为主；从数据看，CFPS 与 CHFS 是最常用的两套微观数据。'
+  };
+  return A[q]||`（模拟回答）针对「${q}」：基于当前步骤的结果，建议结合右侧原文对照进一步核实。`;
+}
+
+/* ============ 原型控制台 ============ */
+function renderConsole(){
+  const c=document.getElementById('console');
+  if(!S.user){c.innerHTML='';return}
+  c.innerHTML=(S.consoleOpen?`<div class="box"><b>原型控制台</b><p class="hint" style="margin:4px 0">仅用于试用时模拟异常，不是产品功能。</p>
+   <label><input type="checkbox" data-act="flag" data-f="fail" ${S.flags.fail?'checked':''}> 模拟生成失败</label>
+   <label><input type="checkbox" data-act="flag" data-f="scatter" ${S.flags.scatter?'checked':''}> 模拟文献主题分散</label>
+   <label><input type="checkbox" data-act="flag" data-f="limit" ${S.flags.limit?'checked':''}> 模拟外部检索限流</label>
+   <button class="btn small danger" data-act="reset" style="margin-top:6px">清空全部原型数据</button></div>`:'')+`<button class="btn small" data-act="toggleConsole">${S.consoleOpen?'收起控制台':'原型控制台'}</button>`;
+}
+
+/* ============ 生成流程（模拟） ============ */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function runStep(k,opt){
+  const p=cur();if(!p||p.readonly)return false;
+  if(okDocs(p).length<5){toast(`至少需要 5 篇成功解析的文献，当前 ${okDocs(p).length} 篇。`);return false}
+  const prevIdx=STEP_KEYS.indexOf(k)-1;
+  if(prevIdx>=1&&stepState(p,STEP_KEYS[prevIdx])!=='done'){toast(`请先完成「${STEP_NAMES[prevIdx]}」。`);return false}
+  p.steps[k]=Object.assign(p.steps[k]||{},{status:'running',prog:0});render();
+  const n=okDocs(p).length;
+  if(k==='matrix'){for(let i=1;i<=n;i++){await wait(180);p.steps.matrix.prog=i;if(p.running){p.running.label=`对比矩阵：已完成 ${i} / ${n} 篇`;p.running.pct=25*i/n}render()}}
+  else await wait(1100);
+  if(S.flags.fail){for(let r=1;r<=2;r++){if(p.running)p.running.label=`${STEP_NAMES[STEP_KEYS.indexOf(k)]}：生成失败，自动重试 ${r}/2`;render();await wait(500)}p.steps[k]={status:'failed'};touch(p);render();return false}
+  const variant=(opt&&opt.variant)||0;
+  if(k==='matrix')p.steps.matrix={status:'done',rows:genMatrix(p)};
+  if(k==='gaps')p.steps.gaps={status:'done',items:genGaps(p,variant)};
+  if(k==='topics')p.steps.topics={status:'done',items:genTopics(p,p.steps.gaps.items,variant)};
+  if(k==='review')p.steps.review=Object.assign({status:'done'},genReview(p,p.steps.gaps.items,p.steps.topics.items));
+  p.stale[k]=false;
+  const i=STEP_KEYS.indexOf(k);for(let j=i+1;j<5;j++)if(p.steps[STEP_KEYS[j]]&&p.steps[STEP_KEYS[j]].status==='done')p.stale[STEP_KEYS[j]]=true;
+  touch(p);render();return true;
+}
+async function runAll(resumeFrom){
+  const p=cur();if(!p)return;
+  if(p.readonly){toast('示例项目是只读的。新建项目即可体验一键跑完。');return}
+  if(okDocs(p).length<5){toast(`至少需要 5 篇成功解析的文献，当前 ${okDocs(p).length} 篇。`);return}
+  if(p.docs.some(d=>d.status==='parsing')){toast('文献还在解析，请稍候。');return}
+  const t0=Date.now();
+  p.running={label:'准备中',pct:0,t0,from:resumeFrom||'matrix'};
+  const order=['matrix','gaps','topics','review'];
+  for(let i=order.indexOf(p.running.from);i<4;i++){
+    const k=order[i];p.running.label=`${STEP_NAMES[i+1]}生成中`;p.running.pct=25*i;p.running.from=k;S.step=k;render();
+    const ok=await runStep(k);
+    if(!ok){p.running=null;render();toast(`「${STEP_NAMES[i+1]}」生成失败，已完成的步骤不受影响。可在该步点「重试」。`);return}
+  }
+  const sec=Math.round((Date.now()-t0)/1000);
+  p.running=null;S.step='review';render();toast(`全部完成，用时 ${sec} 秒。可以回到任一步查看和修改。`);
+}
+function touch(p){p.updatedTs=Date.now()}
+function snapshot(p,k){return JSON.parse(JSON.stringify(p.steps[k]))}
+async function regen(k){
+  const p=cur();if(guardRO())return;
+  const before=snapshot(p,k);
+  const v=(p.variant=(p.variant||0)+1);
+  const ok=await runStep(k,{variant:v});
+  if(!ok){p.steps[k]=before;render();return}
+  let kept=0;
+  const after=p.steps[k];
+  if(k==='matrix'){after.rows.forEach(r=>{const o=before.rows&&before.rows.find(x=>x.doc===r.doc);if(o)r.cells=r.cells.map((c,ci)=>o.cells[ci].mod?(kept++,o.cells[ci]):c)})}
+  if(k==='gaps'||k==='topics'){const mods=(before.items||[]).filter(x=>x.mod);kept=mods.length;after.items=mods.concat(after.items.filter(x=>!mods.some(m=>m.pool!=null&&m.pool===x.pool&&k==='gaps')))}
+  if(k==='review'&&before.mod){kept=1;after.text=before.text;after.refs=before.refs;after.mod=true}
+  S.lastUndo={pid:p.id,k,kept,snap:before};render();
+}
+
+/* ============ 事件 ============ */
+const ACT={
+ help(){modal('原型说明',`<p>这是依据 <b>04-PRD.md v0.2</b> 制作的交互原型，用于试用和收集反馈。</p><ul><li>所有分析结果都是模拟数据，与你选择的文件内容无关。</li><li>选择文件时只读取文件名和大小，不读取正文。</li><li>数据只保存在本机浏览器，可在左下角「原型控制台」清空。</li><li>控制台可以模拟生成失败、主题分散、外部检索限流，用于体验异常提示。</li></ul>`,[{t:'知道了',cls:'primary'}])},
+ loginTab(d){S._reg=d.v==='1';render()},
+ login(){const em=$('#em').value.trim(),pw=$('#pw').value;const e=$('#lerr');if(!em||!pw){e.textContent='请输入邮箱和密码。';return}const u=S.users[em];if(!u){e.textContent='这个邮箱还没有注册，请先注册。';return}if(u!==pw){e.textContent='密码不正确。';return}S.user=em;S.cur=null;render()},
+ register(){const em=$('#em').value.trim(),pw=$('#pw').value;const e=$('#lerr');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){e.textContent='请输入有效的邮箱地址。';return}if(pw.length<6){e.textContent='密码至少 6 位。';return}if(S.users[em]){e.textContent='这个邮箱已注册，请直接登录。';return}S.users[em]=pw;S.user=em;S._reg=false;render();toast('注册成功，已登录。')},
+ logout(){S.user=null;S.cur=null;render()},
+ newProject(){if(S.projects.filter(p=>p.owner===S.user).length>=20){toast('每个账号最多 20 个项目，请先删除不用的项目。');return}
+  modal('新建项目',`<label for="pn">项目名（选填，最多 50 字）</label><input id="pn" type="text" maxlength="50" placeholder="如：数字乡村与农户收入"><label for="pd">研究方向（必填，最多 200 字）</label><textarea id="pd" maxlength="200" placeholder="用一句话描述你想研究的方向"></textarea><div class="err" id="perr"></div>`,
+  [{t:'取消'},{t:'创建项目',cls:'primary',fn:()=>{const d=$('#pd').value.trim();if(!d){$('#perr').textContent='请填写研究方向。';return false}const n=$('#pn').value.trim()||d.slice(0,20);const p={id:uid(),owner:S.user,name:n,direction:d,docs:[],steps:{},stale:{},running:null,updatedTs:Date.now()};S.projects.push(p);S.cur=p.id;S.step='docs';S.src=null;render();toast('项目已创建。下一步：选择文献。')}}])},
+ renameProject(d){const p=S.projects.find(x=>x.id===d.id);modal('改名',`<label for="rn">项目名</label><input id="rn" type="text" maxlength="50" value="${esc(p.name)}">`,[{t:'取消'},{t:'保存',cls:'primary',fn:()=>{const v=$('#rn').value.trim();if(!v)return false;p.name=v;touch(p);render();toast('已改名。')}}])},
+ delProject(d){const p=S.projects.find(x=>x.id===d.id);modal('删除项目',`<p>确定删除「${esc(p.name)}」吗？项目中的文献、原文片段和全部生成结果都会被永久删除，无法恢复。</p>`,[{t:'取消'},{t:'永久删除',cls:'primary',fn:()=>{S.projects=S.projects.filter(x=>x.id!==d.id);render();toast('项目已删除。')}}])},
+ open(d){S.cur=d.id;const p=cur();S.step=p.readonly?'gaps':(p.steps.review?'review':'docs');S.src=null;S.filter='全部';render()},
+ back(){S.cur=null;render()},
+ goStep(d){const p=cur();if(!canEnter(p,d.k)){const i=STEP_KEYS.indexOf(d.k);toast(i===1?`至少需要 5 篇成功解析的文献，当前 ${okDocs(p).length} 篇。`:`请先完成「${STEP_NAMES[i-1]}」。`);return}S.step=d.k;S.hl=null;render()},
+ async genFromDocs(){const p=cur();if(okDocs(p).length<5){toast(`至少需要 5 篇成功解析的文献，当前 ${okDocs(p).length} 篇。`);return}if(p.docs.some(x=>x.status==='parsing')){toast('文献还在解析，请稍候。');return}S.step='matrix';if(stepState(p,'matrix')==='done'){render();return}await runStep('matrix')},
+ async nextFrom(d){const p=cur();const i=STEP_KEYS.indexOf(d.k);const nk=STEP_KEYS[i+1];S.step=nk;S.hl=null;if(stepState(p,nk)==='done'||p.readonly){render();return}await runStep(nk)},
+ async runStep(d){if(guardRO())return;await runStep(d.k)},
+ runAll(){const p=cur();if(p.running){ACT.runDetail();return}runAll()},
+ runDetail(){const p=cur();if(!p.running){toast('当前没有正在运行的任务。');return}const order=['matrix','gaps','topics','review'];modal('一键跑完进度',`<p>${esc(p.running.label)}</p><div class="bar"><i style="width:${Math.round(p.running.pct)}%"></i></div><ul class="plist-run">${order.map((k,i)=>`<li>${stepState(p,k)==='done'&&!p.stale[k]?'✓':stepState(p,k)==='running'?'…':'○'} ${STEP_NAMES[i+1]}</li>`).join('')}</ul><p class="hint">关闭此窗口或刷新页面，任务都会在后台继续，重新打开项目后显示当前进度。</p>`,[{t:'在后台继续',cls:'primary'}])},
+ regen(d){regen(d.k)},
+ undo(){const u=S.lastUndo;const p=cur();if(!u||u.pid!==p.id){toast('没有可以撤销的重新生成。');return}p.steps[u.k]=u.snap;S.lastUndo=null;touch(p);render();toast('已撤销，恢复到重新生成之前。')},
+ addDemoDocs(){const p=cur();if(guardRO())return;const add=DEMO_DOCS.map((x,i)=>({name:x[0]+'.pdf',size:(1.2+i*0.37)*1048576,meta:x,i}));addFiles(p,add)},
+ addBadDocs(){const p=cur();if(guardRO())return;addFiles(p,[{name:'扫描版-乡村振兴研究.pdf',size:3.1*1048576},{name:'加密-农户调查报告.pdf',size:2.2*1048576},{name:'损坏-数字经济.pdf',size:0.4*1048576},{name:'高清图版-县域经济.pdf',size:25*1048576},{name:'农村金融发展研究.caj',size:1.6*1048576}])},
+ delDoc(d){const p=cur();if(guardRO())return;const doc=docById(p,d.id);modal('删除文献',`<p>确定删除「${esc(doc.name)}」吗？它的原文片段会被永久删除；引用它的缺口和选题会标为「依据已删除」。</p>`,[{t:'取消'},{t:'永久删除',cls:'primary',fn:()=>{p.docs=p.docs.filter(x=>x.id!==d.id);
+   let hit=false;const g=p.steps.gaps;if(g&&g.items)g.items.forEach(x=>{if(x.cites.some(c=>c.doc===d.id)){x.depDel=true;hit=true}});
+   const m=p.steps.matrix;if(m&&m.rows&&m.rows.some(r=>r.doc===d.id)){m.rows=m.rows.filter(r=>r.doc!==d.id);hit=true}
+   ['matrix','gaps','topics','review'].forEach(k=>{if(p.steps[k]&&p.steps[k].status==='done')p.stale[k]=true});
+   touch(p);render();toast(hit?'已删除。相关结果已标记，可重新生成。':'已删除。')}}])},
+ editMeta(d){const p=cur();const doc=docById(p,d.id);modal('补填文献信息',`<label for="mt">标题</label><input id="mt" type="text" value="${esc(doc.title||'')}"><label for="ma">作者</label><input id="ma" type="text" value="${esc(doc.author||'')}" placeholder="如：张三, 李四"><label for="my">年份</label><input id="my" type="text" value="${esc(doc.year||'')}" placeholder="如：2022">`,[{t:'取消'},{t:'保存',cls:'primary',fn:()=>{doc.title=$('#mt').value.trim()||doc.title;doc.author=$('#ma').value.trim();doc.year=$('#my').value.trim();touch(p);render();toast('已保存。导出时会使用这些信息。')}}])},
+ srcCell(d){const p=cur();const r=p.steps.matrix.rows.filter(x=>docById(p,x.doc))[+d.r];const c=r.cells[+d.c];S.src={pid:p.id,title:`矩阵 · ${COLS[+d.c]}：${c.v}`,items:[c.src],cell:{r:d.r,c:d.c}};S.side='src';render()},
+ editCell(d){const p=cur();if(guardRO())return;const r=p.steps.matrix.rows.filter(x=>docById(p,x.doc))[+d.r];const c=r.cells[+d.c];modal(`编辑：${COLS[+d.c]}`,`<textarea id="ce">${esc(c.v)}</textarea><p class="hint">没有对应内容时可以填「不适用」。</p>`,[{t:'取消'},{t:'保存',cls:'primary',fn:()=>{const v=$('#ce').value.trim();if(!v)return false;c.v=v;c.mod=true;['gaps','topics','review'].forEach(k=>{if(p.steps[k]&&p.steps[k].status==='done')p.stale[k]=true});touch(p);render();toast('已保存。后续步骤可以重新生成。')}}])},
+ srcGap(d){const p=cur();const g=p.steps.gaps.items.find(x=>x.id===d.id);S.src={pid:p.id,title:'缺口：'+g.desc,items:g.cites};S.side='src';render()},
+ editGap(d){const p=cur();if(guardRO())return;const g=p.steps.gaps.items.find(x=>x.id===d.id);modal('修改缺口',`<textarea id="ge">${esc(g.desc)}</textarea>`,[{t:'取消'},{t:'保存',cls:'primary',fn:()=>{const v=$('#ge').value.trim();if(!v)return false;g.desc=v;g.mod=true;markStale(p,'gaps');render();toast('已保存。重新生成时会保留这条修改。')}}])},
+ delGap(d){const p=cur();if(guardRO())return;const g=p.steps.gaps.items.find(x=>x.id===d.id);g.status='del';markStale(p,'gaps');render();toast('已删除这条缺口。推导选题时不会使用它。')},
+ restoreGap(d){const p=cur();const g=p.steps.gaps.items.find(x=>x.id===d.id);g.status='keep';markStale(p,'gaps');render();toast('已恢复。')},
+ filter(d){S.filter=d.v;render()},
+ toggleDel(){S.showDel=!S.showDel;render()},
+ jumpGap(d){S.step='gaps';S.hl=d.id;S.filter='全部';S.showDel=true;render();const el=document.getElementById('g_'+d.id);el&&el.scrollIntoView({block:'center'})},
+ likeTopic(d,el){const p=cur();if(guardRO()){el.checked=!el.checked;return}const t=p.steps.topics.items.find(x=>x.id===d.id);t.like=el.checked;if(p.steps.review&&p.steps.review.status==='done')p.stale.review=true;touch(p);render()},
+ srcTopic(d){const p=cur();const t=p.steps.topics.items.find(x=>x.id===d.id);const g=p.steps.gaps.items.find(x=>x.id===t.gap);S.src={pid:p.id,title:'选题依据：'+t.title,items:(g?g.cites:t.cites)};S.side='src';render()},
+ async checkTopic(d){const p=cur();const t=p.steps.topics.items.find(x=>x.id===d.id);t.check='loading';render();await wait(1200);
+   if(S.flags.limit)t.check='limit';
+   else if(+d.i%4===2)t.check=[];
+   else{const k=+d.i%5;t.check=[0,1,2].map(j=>{const e=EXT_PAPERS[(k+j)%5];return[e[0],e[1],['研究对象相同，但使用省级数据','方法相近，未涉及县域尺度','主题相近，样本为东部地区'][j]]})}
+   render()},
+ srcRef(d){const p=cur();const c=p.steps.review.refs[+d.n-1];S.src={pid:p.id,title:`综述引用 [${d.n}]`,items:[c]};S.side='src';render()},
+ editReview(){if(guardRO())return;S.editReview=true;render()},
+ cancelReview(){S.editReview=false;render()},
+ saveReview(){const p=cur();const v=$('#revText').value;p.steps.review.text=v;p.steps.review.mod=true;S.editReview=false;touch(p);render();toast('已保存。重新生成时会保留你的修改。')},
+ sideTab(d){S.side=d.v;render()},
+ ask(d){chatAsk(d.q)},
+ askInput(){const v=$('#chatIn').value.trim();if(!v){toast('请输入问题。');return}chatAsk(v)},
+ addAns(d){const p=cur();if(guardRO())return;const k=S.step;const key=p.id+'_'+k;const m=S.chat[key][+d.i];m.added=true;
+   if(k==='gaps'){p.steps.gaps.items.push({id:uid(),pool:null,type:'方法',desc:m.a.replace(/^补充一个缺口：/,''),cites:[cite(p,0,'concl'),cite(p,3,'limit')],single:false,status:'keep',mod:true,fromChat:true});markStale(p,'gaps')}
+   if(k==='topics'&&!p.steps.gaps.items.length){m.added=false;toast('没有研究缺口可关联，无法加入。');return}
+   if(k==='topics'){p.steps.topics.items.push({id:uid(),gap:p.steps.gaps.items[0].id,title:'（追问补充）'+m.a.slice(0,30)+'…',innov:'来自追问',diff:'中',diffWhy:'需进一步评估',data:'见追问回答',method:'见追问回答',like:false,mod:true,check:null,cites:p.steps.gaps.items[0].cites});markStale(p,'topics')}
+   if(k==='review'){p.steps.review.text+='\n'+m.a.replace(/^补充段落：/,'');p.steps.review.mod=true;touch(p)}
+   render();toast(`已加入「${STEP_NAMES[STEP_KEYS.indexOf(k)]}」，标记为已修改。`)},
+ export(){const p=cur();if(!p.steps.matrix||p.steps.matrix.status!=='done'){toast('至少生成对比矩阵后才能导出。');return}
+   modal('导出',`<p>导出内容：对比矩阵、研究缺口（含引句和页码）、候选选题、综述草稿、参考文献（GB/T 7714）和结论范围说明${hasCheck(p)?'，以及查新结果':''}。尚未生成的部分会注明「未生成」。</p>`,[{t:'取消'},{t:'下载 Markdown',fn:()=>download(p,'md')},{t:'下载 Word',cls:'primary',fn:()=>download(p,'doc')}])},
+ flag(d,el){S.flags[d.f]=el.checked;render();toast(el.checked?'已开启模拟。':'已关闭模拟。')},
+ toggleConsole(){S.consoleOpen=!S.consoleOpen;render()},
+ reset(){modal('清空原型数据',`<p>会清空本机保存的所有账号、项目和设置，回到初始状态。</p>`,[{t:'取消'},{t:'清空',cls:'primary',fn:()=>{try{localStorage.removeItem(STORE)}catch(e){}S=fresh();render();toast('已清空。')}}])}
+};
+const $=s=>document.querySelector(s);
+function markStale(p,k){const i=STEP_KEYS.indexOf(k);for(let j=i+1;j<5;j++)if(p.steps[STEP_KEYS[j]]&&p.steps[STEP_KEYS[j]].status==='done')p.stale[STEP_KEYS[j]]=true;touch(p)}
+function hasCheck(p){return p.steps.topics&&p.steps.topics.items&&p.steps.topics.items.some(t=>Array.isArray(t.check))}
+function chatAsk(q){const p=cur();const key=p.id+'_'+S.step;S.chat[key]=S.chat[key]||[];S.chat[key].push({q});S.chat[key].push({a:answerFor(S.step,q)});render();const i=$('#chatIn');i&&i.focus()}
+function addFiles(p,files){
+  let cnt=p.docs.length,ignored=0,dup=0;
+  files.forEach(f=>{
+    if(p.docs.some(d=>d.name===f.name&&Math.abs(d.size-f.size)<1)){dup++;return}
+    if(cnt>=30){ignored++;return}cnt++;
+    const name=f.name;const ext=(name.split('.').pop()||'').toLowerCase();
+    let reason=null;
+    if(ext!=='pdf')reason='仅支持 PDF，知网文献请下载 PDF 格式。';
+    else if(f.size>20*1048576)reason='超过 20MB，请压缩后重传。';
+    else if(/扫描|scan/i.test(name))reason='扫描版，暂不支持，请上传可复制文字的版本。';
+    else if(/加密|encrypt/i.test(name))reason='文件已加密，请去除密码后重传。';
+    else if(/损坏|corrupt|broken/i.test(name))reason='文件无法打开，请重新下载。';
+    const m=f.meta;const idx=f.i!=null?f.i:(p.docs.length+cnt)%12;
+    const doc={id:uid(),idx,name,size:f.size,status:'parsing',reason,lang:m?m[4]:(isCJK(name)?'zh':'en'),pages:8+Math.round(f.size/1048576*3)%20,title:m?m[0]:name.replace(/\.[^.]+$/,''),author:m?m[1]:'',journal:m?m[2]:'',year:m?m[3]:''};
+    p.docs.push(doc);
+    setTimeout(()=>{doc.status=reason?'fail':'ok';if(!reason&&p.steps.matrix&&p.steps.matrix.status==='done')p.stale.matrix=true;touch(p);render()},400+Math.random()*900);
+  });
+  touch(p);render();
+  if(dup)toast(`${dup} 个文件已在项目中，已跳过。`);
+  if(ignored)setTimeout(()=>toast(`每个项目最多 30 篇，已忽略多出的 ${ignored} 个文件。`),dup?2700:0);
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='fileIn'){const p=cur();if(guardRO())return;const fs=[...e.target.files].map(f=>({name:f.name,size:f.size}));e.target.value='';if(fs.length)addFiles(p,fs)}
+  const el=e.target.closest('[data-act]');if(el&&el.type==='checkbox'){ACT[el.dataset.act](el.dataset,el)}
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el||el.type==='checkbox'||el.closest('.modal'))return;
+  const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el.dataset,el)}
+});
+document.addEventListener('dblclick',e=>{const el=e.target.closest('[data-dbl]');if(el)ACT[el.dataset.dbl](el.dataset,el)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(e.target.id==='chatIn'){e.preventDefault();ACT.askInput()}
+    else if(e.target.id==='em'||e.target.id==='pw'){ACT[S._reg?'register':'login']()}
+    else if(e.target.classList&&(e.target.classList.contains('cell')||e.target.classList.contains('cite'))){e.target.click()}
+  }
+  if(e.key==='e'&&e.target.classList&&e.target.classList.contains('cell')){ACT.editCell(e.target.dataset)}
+});
+
+/* ============ 导出 ============ */
+function refLine(p,d,i){if(!d)return`[${i}] [依据已删除]`;const a=d.author||'[未知]';const y=d.year||'[未知]';return d.lang==='zh'?`[${i}] ${a}. ${d.title}[J]. ${d.journal||'[未知]'}, ${y}.`:`[${i}] ${a}. ${d.title}[J]. ${d.journal||'[Unknown]'}, ${y}.`}
+function buildMd(p){
+  const N=okDocs(p).length;const L=[];
+  L.push(`# ${p.name}`,'',`研究方向：${p.direction}`,'',`> 以上结论仅基于你上传的 ${N} 篇文献，不代表全领域。`,'');
+  const m=p.steps.matrix;L.push('## 一、文献对比矩阵','');
+  if(m&&m.rows){L.push('| 文献 | '+COLS.join(' | ')+' |','|'+'---|'.repeat(6));m.rows.forEach(r=>{const d=docById(p,r.doc);if(!d)return;L.push(`| ${d.title} | `+r.cells.map(c=>c.v.replace(/\|/g,'/')).join(' | ')+' |')})}else L.push('（未生成）');
+  L.push('','## 二、研究缺口','');const g=p.steps.gaps;
+  if(g&&g.items){g.items.filter(x=>x.status==='keep').forEach((x,i)=>{L.push(`${i+1}. 【${x.type}缺口｜${x.single?'单篇自述局限':'跨文献对比'}｜${new Set(x.cites.map(c=>c.doc)).size} 篇支持】${x.desc}`);x.cites.forEach(c=>{const d=docById(p,c.doc);L.push(`   - 「${c.quote}」——${d?d.title:'[依据已删除]'}，第 ${c.page} 页`)})})}else L.push('（未生成）');
+  L.push('','## 三、候选选题','');const t=p.steps.topics;
+  if(t&&t.items){t.items.forEach((x,i)=>L.push(`${i+1}. ${x.like?'★ ':''}${x.title}`,`   - 创新点：${x.innov}`,`   - 难度：${x.diff}（${x.diffWhy}）`,`   - 所需数据：${x.data}`,`   - 方法：${x.method}`))}else L.push('（未生成）');
+  if(hasCheck(p)){L.push('','## 四、选题查新结果','','> 仅检索英文公开库（Semantic Scholar / OpenAlex），中文文献覆盖有限，结果仅供参考。','');t.items.filter(x=>Array.isArray(x.check)).forEach(x=>{L.push(`- ${x.title}`);if(!x.check.length)L.push('  - 英文公开库未检索到相似研究（不代表无人研究）');x.check.forEach(c=>L.push(`  - ${c[0]}（${c[1]}）：${c[2]}`))})}
+  L.push('',`## ${hasCheck(p)?'五':'四'}、综述草稿`,'');const r=p.steps.review;L.push(r&&r.text?r.text.replace(/^## /gm,'### '):'（未生成）');
+  L.push('','## 参考文献','');okDocs(p).forEach((d,i)=>L.push(refLine(p,d,i+1)));
+  return L.join('\n');
+}
+function download(p,fmt){
+  const md=buildMd(p);let blob,name=(p.name||'导出').replace(/[\\/:*?"<>|]/g,'_');
+  if(fmt==='md'){blob=new Blob([md],{type:'text/markdown;charset=utf-8'});name+='.md'}
+  else{const html=md.split('\n').map(l=>l.startsWith('# ')?`<h1>${esc(l.slice(2))}</h1>`:l.startsWith('## ')?`<h2>${esc(l.slice(3))}</h2>`:l.startsWith('### ')?`<h3>${esc(l.slice(4))}</h3>`:l.startsWith('|')?`<p style="font-family:SimSun">${esc(l)}</p>`:l.trim()?`<p>${esc(l)}</p>`:'').join('');
+   blob=new Blob(['﻿<html><head><meta charset="utf-8"></head><body style="font-family:SimSun,serif">'+html+'</body></html>'],{type:'application/msword'});name+='.doc'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  toast(`已下载 ${name}`);
+}
+
+/* ============ 启动：恢复中断的一键跑完 ============ */
+render();
+(function resume(){
+  const p=S.cur&&S.cur!=='demo'?cur():null;
+  const resumeP=p&&p.running?p:null;
+  S.projects.forEach(q=>{
+    q.docs.forEach(d=>{if(d.status==='parsing')d.status=d.reason?'fail':'ok'});
+    if(q===resumeP)return;
+    ['matrix','gaps','topics','review'].forEach(k=>{if(q.steps[k]&&q.steps[k].status==='running')q.steps[k]={status:'failed'}});
+    q.running=null;
+  });
+  if(resumeP){const from=resumeP.running.from||'matrix';delete resumeP.steps[from];toast('检测到未完成的一键跑完，已从中断的步骤继续。');runAll(from)}
+  else render();
+})();
+</script>
+</body>
+</html>
